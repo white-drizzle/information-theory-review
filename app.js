@@ -14,6 +14,7 @@
     map: '<circle cx="5" cy="12" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M7.5 12h2a3 3 0 0 0 3-3V8.5a3 3 0 0 1 3-3h.5M7.5 12h2a3 3 0 0 1 3 3v.5a3 3 0 0 0 3 3h.5"/>',
     learn: '<path d="M3 4.5h5.5A4.5 4.5 0 0 1 13 9v11a5 5 0 0 0-4.5-2.5H3z"/><path d="M13 9a4.5 4.5 0 0 1 4.5-4.5H21v13h-3.5A5 5 0 0 0 13 20"/>',
     quick: '<path d="M13.5 2.5 5 13h6.5l-1 8.5L19.5 10h-7z"/>',
+    formulas: '<path d="M18 5H6l7 7-7 7h12"/>',
     arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
     up: '<path d="M6 18 18 6M7 6h11v11"/>',
     down: '<path d="M12 4v16m-6-6 6 6 6-6"/>',
@@ -56,7 +57,8 @@
     const entries = [
       ["map", "思维导图", "沿着章节分支找知识点，点击节点进入对应讲解。", "#/map"],
       ["learn", modes.learn, "用自己的话讲清概念，再通过例题和自测检验理解。", "#/index/learn"],
-      ["quick", modes.quick, "集中回顾定义、公式与使用条件，快速定位薄弱环节。", "#/index/quick"]
+      ["quick", modes.quick, "集中回顾定义、公式与使用条件，快速定位薄弱环节。", "#/index/quick"],
+      ["formulas", "公式汇总", "按章查阅公式、符号和适用条件。", "#/formulas"]
     ];
     return `<section class="hero">
       <div class="hero-copy">
@@ -223,6 +225,33 @@
     </section>`;
   }
 
+  function formulaPage(activeChapter) {
+    const groups = chapters.map(ch => {
+      const sections = ch.sections.filter(s => s.formulas?.length);
+      return {ch, sections, count: sections.reduce((sum, s) => sum + s.formulas.length, 0)};
+    }).filter(group => group.count);
+    return `${breadcrumb("公式汇总")}
+      <header class="page-intro"><h1>公式汇总</h1><p>${groups.length} 章 · ${formulaCount} 张公式卡</p></header>
+      <div class="reader-grid">
+        <aside class="reader-sidebar"><details class="reader-menu" ${window.matchMedia("(min-width: 821px)").matches ? "open" : ""}>
+          <summary>${icon("list")}按章查公式${icon("chevron")}</summary>
+          <nav aria-label="公式章节目录">${groups.map(({ch, count}) => `
+            <div class="nav-chapter"><a href="#/formulas/${encodeURIComponent(ch.id)}" ${ch === activeChapter ? 'aria-current="location"' : ""}>
+              <span>${chapterNumber(ch)}</span>${esc(ch.title)}<small class="formula-count">${count} 张</small>
+            </a></div>`).join("")}</nav>
+        </details></aside>
+        <div class="reader">${groups.map(({ch, sections}) => `
+          <section class="formula-chapter" aria-labelledby="formula-${esc(ch.id)}">
+            <h2 id="formula-${esc(ch.id)}" tabindex="-1">第 ${chapterNumber(ch)} 章　${esc(ch.title)}</h2>
+            ${sections.map(s => `<section class="formula-topic">
+              <h3><a class="text-link" href="${readingLink("learn",ch,s)}">${esc(s.title)} ${icon("up")}</a></h3>
+              ${s.source ? `<p class="source">${esc(s.source)}</p>` : ""}
+              ${formulaList(s.formulas)}
+            </section>`).join("")}
+          </section>`).join("")}</div>
+      </div>`;
+  }
+
   function reader(ch,mode,section) {
     const i = chapters.indexOf(ch);
     const prev = chapters[i-1];
@@ -286,6 +315,11 @@
       title = "章节思维导图";
       main.innerHTML = mindmap(mode);
       syncMapActions();
+    } else if (view === "formulas") {
+      const ch = chapters.find(c => c.id === second);
+      title = "公式汇总";
+      main.innerHTML = formulaPage(ch);
+      if (ch) target = "formula-" + ch.id;
     } else if (view === "index" && Object.hasOwn(modes,second)) {
       nav = second; title = modes[second];
       main.innerHTML = indexPage(second);

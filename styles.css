@@ -77,11 +77,13 @@ main { min-height:70vh; }
 .section-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:17px; }
 .section-head h2 { font-size:clamp(24px,2.1vw,30px); font-weight:740; letter-spacing:-.035em; }
 .section-head > span,.point-count { color:var(--muted); font-size:13px; }
-.entry-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.entry-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; }
 .entry { display:block; min-height:172px; padding:21px 22px 18px; border:1px solid var(--line); border-radius:12px; background:var(--white); transition:border-color .16s ease,transform .16s ease; }
 .entry-map { background:#e9f0e4; border-color:#cadaC5; }
 .entry-learn { background:#eef2f0; border-color:#d2dfd8; }
 .entry-quick { background:#f5efdf; border-color:#e5d9c0; }
+.entry-formulas { background:#eaf0f3; border-color:#cddbe0; }
+.entry-formulas .entry-icon { background:#f4f8fa; border-color:#c4d4dc; color:#3c6272; }
 .entry:hover,.index-card:hover { transform:translateY(-2px); border-color:#758f7c; }
 .entry-top,.index-meta { display:flex; justify-content:space-between; align-items:center; }
 .entry-top { margin-bottom:16px; }
@@ -189,6 +191,14 @@ main { min-height:70vh; }
 .plain-math { display:inline-block; font:1.12em/1.75 "Cambria Math","STIX Two Text","Times New Roman",serif; white-space:pre-wrap; overflow-wrap:anywhere; }
 .expression img { display:block; height:auto; max-height:5em; width:auto; }
 .formula p { margin:1px 0 0; font-size:13px; color:var(--secondary); line-height:1.7; }
+.formula-count { margin-left:auto; white-space:nowrap; color:var(--muted); }
+.formula-chapter + .formula-chapter { margin-top:42px; }
+.formula-chapter h2 { padding-bottom:12px; border-bottom:2px solid var(--green); font-size:clamp(23px,2.4vw,32px); }
+.formula-topic { margin-top:22px; }
+.formula-topic h3 { font-size:18px; }
+.formula-topic h3 svg { width:.8em; height:.8em; }
+.formula-topic .source { color:var(--muted); font-size:13px; margin-top:3px; }
+.formula-topic .formulas { margin-top:8px; }
 .example,.self-check { margin-top:18px; }
 .example h3,.self-check h3 { font-size:16px; font-weight:720; }
 .example p,.self-check p { margin-top:4px; }
@@ -217,6 +227,7 @@ main { min-height:70vh; }
   .hero h1 { font-size:50px; }
   .book-totals { margin-bottom:19px; }
   .entry-grid,.index-grid { gap:10px; }
+  .entry-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .entry { min-height:165px; padding:16px 13px; }
   .entry h3 { font-size:18px; }
   .reader-grid { display:block; max-width:730px; margin:auto; }
