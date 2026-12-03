@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f3">
+  <meta name="description" content="用两道例题学会从一个码字判断 (7,4) 二进制循环码的生成多项式，逐步查看模二长除法，并用任意 7 位串验算。">
+  <title>由码字求生成多项式 · 信息论复习手册</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./lesson.css">
+  <link rel="stylesheet" href="./exercises.css">
+  <script src="./solver.js" defer></script>
+  <script src="./lesson.js" defer></script>
+  <script src="./practice.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../" aria-label="返回信息论复习手册首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>信息论<span class="brand-sub">复习手册</span></span>
+      </a>
+      <nav class="topnav" aria-label="本页导航"><a href="#method">解题步骤</a><a href="#solver">码字验算</a><a href="#practice">随堂练习</a></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="topic"><span></span>信道编码 <b> / </b> 二进制循环码</p>
+        <h1 id="page-title">由码字求<br><em>生成多项式</em></h1>
+        <p class="lead">已知 <span class="nowrap">(7, 4)</span> 循环码的一个码字，怎样判断 <i>g</i>(<i>x</i>)？<br class="desktop-br"> 从 7 个比特出发，用两次模二除法找出答案。</p>
+        <div class="hero-actions"><a class="btn primary" href="#method">看例题解法</a><a class="btn ghost" href="#solver">输入码字验算</a></div>
+      </div>
+      <figure class="scope" aria-labelledby="scope-heading">
+        <div class="scope-head"><figcaption id="scope-heading">码字与多项式</figcaption><span class="scope-domain">GF(2)</span></div>
+        <div class="scope-screen">
+          <svg viewBox="0 0 350 54" preserveAspectRatio="none" aria-hidden="true"><path class="signal-fill" d="M0 44 H100 V10 H250 V44 H300 V10 H350 V54 H0Z"/><path class="signal" d="M0 44 H100 V10 H250 V44 H300 V10 H350"/></svg>
+          <div class="bits" id="bit-strip" aria-label="码字 0011101，最左位对应 x 的六次方">
+            <span>0<small>x⁶</small></span><span>0<small>x⁵</small></span><span class="one">1<small>x⁴</small></span><span class="one">1<small>x³</small></span><span class="one">1<small>x²</small></span><span>0<small>x¹</small></span><span class="one">1<small>x⁰</small></span>
+          </div>
+        </div>
+        <div class="scope-equation"><span>码多项式</span><strong id="scope-polynomial">c(x) = x⁴ + x³ + x² + 1</strong></div>
+        <div class="scope-foot"><span>高次项在左</span><div class="scope-tabs" role="group" aria-label="切换示例码字"><button type="button" data-example="0011101" aria-pressed="true">0011101</button><button type="button" data-example="1011000" aria-pressed="false">1011000</button></div></div>
+      </figure>
+    </section>
+
+    <section id="method" class="content-section" aria-labelledby="method-title">
+      <div class="section-title"><div><p class="topic"><span></span>解题步骤</p><h2 id="method-title">先找候选，再看余数</h2></div></div>
+      <div class="method-grid">
+        <ol class="steps">
+          <li><div><h3>由码参数确定次数</h3><p>码长 <i>n</i> = 7，信息位数 <i>k</i> = 4。生成多项式的次数为 <strong>deg <i>g</i> = <i>n</i> − <i>k</i> = 3</strong>，写成二进制有 4 位。</p></div></li>
+          <li><div><h3>从 <i>x</i>⁷ + 1 中筛出三次因子</h3><p>循环码的生成多项式必须整除 <i>x</i>⁷ − 1。在 GF(2) 中，加减相同，所以可以写成 <i>x</i>⁷ + 1。</p>
+            <div class="factorization"><i>x</i>⁷ + 1 = (<i>x</i> + 1)(<i>x</i>³ + <i>x</i> + 1)(<i>x</i>³ + <i>x</i>² + 1)</div>
+            <div class="factor-pairs"><span><code>1011</code><i>x³ + x + 1</i></span><span><code>1101</code><i>x³ + x² + 1</i></span></div>
+          </div></li>
+          <li><div><h3>用已知码字分别除两个候选</h3><p>合法码字满足 <i>c</i>(<i>x</i>) = <i>m</i>(<i>x</i>)<i>g</i>(<i>x</i>)。把除数最左的 1 对齐当前最高的 1，逐位异或（相同得 0，不同得 1）。余数为零或次数低于 3 时就停。</p><p><strong>只有一个余数为零时，就能唯一确定 <i>g</i>(<i>x</i>)。</strong></p></div></li>
+        </ol>
+        <article class="example" aria-labelledby="example-title">
+          <div class="example-top"><h3 id="example-title">例题演算</h3><div class="example-switch" role="group" aria-label="切换演算例题"><button type="button" data-example="0011101" aria-pressed="true">例一</button><button type="button" data-example="1011000" aria-pressed="false">例二</button></div></div>
+          <div class="given"><span>已知码字</span><strong id="given-word">0011101</strong></div>
+          <p id="example-reading">从左到右对应 x⁶ 到 x⁰，系数为 1 的项组成 x⁴ + x³ + x² + 1。</p>
+          <table><caption class="sr-only">两个候选生成多项式的除法结果</caption><thead><tr><th scope="col">候选</th><th scope="col">商</th><th scope="col">三位余数</th></tr></thead><tbody><tr><th scope="row"><code>1011</code></th><td><code id="q1">11</code></td><td><code id="r1" class="match">000</code></td></tr><tr><th scope="row"><code>1101</code></th><td><code id="q2">10</code></td><td><code id="r2">111</code></td></tr></tbody></table>
+          <div class="answer"><span>唯一生成多项式</span><strong>g(x) = x³ + x + 1</strong></div>
+          <details class="xor-details"><summary>展开逐行异或</summary><div id="xor-working"><p>除以 1011</p><pre>  0011101     0001011
+⊕ 0010110   ⊕ 0001011
+  ───────     ───────
+  0001011     0000000</pre><p>除以 1101</p><pre>  0011101
+⊕ 0011010
+  ───────
+  0000111</pre></div></details>
+        </article>
+      </div>
+      <aside class="boundary"><span class="boundary-symbol" aria-hidden="true">?</span><div><h3>一个码字一定够吗？</h3><p><code>0000000</code> 和 <code>1111111</code> 都能被两个候选整除。遇到这两个码字，需要再给一个能区分候选的码字。若两个余数都非零，则输入串不属于这两种 <span class="nowrap">(7, 4)</span> 循环码中的任何一种。</p></div></aside>
+    </section>
+    <section id="solver" class="content-section" aria-labelledby="solver-title"><div class="section-title"><div><p class="topic"><span></span>码字验算</p><h2 id="solver-title">试算一个 7 位串</h2></div></div><div id="solver-app"></div><noscript>启用 JavaScript 后即可输入码字并逐步验算。</noscript></section>
+    <section id="practice" class="content-section" aria-labelledby="practice-title"><div class="section-title"><div><p class="topic"><span></span>随堂练习</p><h2 id="practice-title">这次由你来判断</h2></div></div><div id="practice-app"></div><noscript>启用 JavaScript 后即可答题并查看解析。</noscript></section>
+  </main>
+  <footer class="footer"><div class="wrap"><a href="../">信息论复习手册</a><a href="#top">回到页首</a></div></footer>
+</body>
+</html>
